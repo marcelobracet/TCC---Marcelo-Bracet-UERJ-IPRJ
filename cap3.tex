@@ -17,7 +17,7 @@ A seleção das tecnologias considerou facilidade de implementação, compatibil
 \item \textbf{Go:} linguagem de programação compilada e de tipagem estática, criada pelo Google. Gera um único executável, sem dependências externas, o que simplifica a criação de imagens Docker pequenas; oferece bom desempenho e suporte nativo à concorrência, adequado a um servidor que atende várias requisições ao mesmo tempo.
 \item \textbf{Gin:} \textit{framework} HTTP para Go. É responsável por receber as requisições, encaminhá-las à função correta de acordo com a rota (por exemplo, \texttt{GET /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}clients}), validar automaticamente o formato dos dados recebidos e executar os \textit{middlewares} de autenticação e autorização antes de cada rota protegida.
 \item \textbf{GORM:} biblioteca de mapeamento objeto-relacional (ORM, conceito apresentado na Seção~\ref{cap1Revisao}) para Go. Cada entidade do sistema é uma \textit{struct} em Go, e o GORM gera os comandos SQL de criação de tabelas, inserção, consulta, atualização e exclusão a partir dessas \textit{structs}. Seu uso neste projeto é detalhado na Seção~\ref{sec:desenvolvimento-backend}.
-\item \textbf{JWT (\textit{JSON Web Token}):} padrão de \textit{token} assinado digitalmente que carrega, em formato JSON, a identidade do usuário. Após o \textit{login}, a API entrega ao navegador um \textit{token} de acesso, de curta duração, e um \textit{token} de renovação (\textit{refresh token}), de duração maior. O navegador envia o \textit{token} de acesso em cada requisição, e a API confere a assinatura antes de atender o pedido, sem precisar consultar uma tabela de sessões. Foi utilizada a biblioteca \texttt{golang-jwt}.
+\item \textbf{JWT (\textit{JSON Web Token}):} padrão de \textit{token} assinado digitalmente que carrega, em formato JSON (\textit{JavaScript Object Notation}), a identidade do usuário. Após o \textit{login}, a API entrega ao navegador um \textit{token} de acesso, de curta duração, e um \textit{token} de renovação (\textit{refresh token}), de duração maior. O navegador envia o \textit{token} de acesso em cada requisição, e a API confere a assinatura antes de atender o pedido, sem precisar consultar uma tabela de sessões. Foi utilizada a biblioteca \texttt{golang-jwt}.
 \item \textbf{bcrypt:} algoritmo de \textit{hash} de senhas. A senha do usuário nunca é gravada; grava-se apenas o resultado do bcrypt, que é propositalmente lento de calcular e inclui um valor aleatório (\textit{salt}), dificultando ataques de força bruta caso o banco de dados seja exposto.
 \end{itemize}
 
@@ -108,7 +108,7 @@ Os requisitos não funcionais especificam critérios de qualidade, desempenho e 
     \hline
     \textbf{Código} & \textbf{Descrição} \\
     \hline
-    RNF01 & Segurança: senhas com hash bcrypt; autenticação por JWT assinado; URLs de \textit{upload} assinadas com HMAC-SHA256 e expiração curta. \\
+    RNF01 & Segurança: senhas com \textit{hash} bcrypt; autenticação por JWT assinado; URLs de \textit{upload} assinadas com HMAC-SHA256 (\textit{Hash-based Message Authentication Code} com a função SHA-256) e expiração curta. \\
     RNF02 & Isolamento \textit{multi-tenant} reforçado em nível de aplicação, com \texttt{tenant\_id} presente em toda tabela de negócio. \\
     RNF03 & Portabilidade: execução via Docker/Docker Compose, reproduzindo localmente a mesma topologia prevista para produção. \\
     RNF04 & Independência de conta paga para o armazenamento de mídias, com \textit{backend} local gratuito habilitado por padrão. \\
@@ -127,16 +127,16 @@ Os requisitos não funcionais especificam critérios de qualidade, desempenho e 
 \end{table}
 
 
-O registro de auditoria foi classificado como requisito não funcional (RNF10), e não como funcional. O usuário não aciona o registro diretamente: ele acontece de forma automática, em todas as operações, como uma propriedade de qualidade do sistema, a rastreabilidade, ligada à segurança e à conformidade com a LGPD (Seção~\ref{sec:privacidade}). Pelo mesmo motivo, a exclusão lógica (\textit{soft delete}) também integra o RNF10: quando um cliente ou produto é excluído, o registro não é apagado do banco, apenas marcado com a data de exclusão (\texttt{deleted\_at}) e ocultado das listagens. Assim, orçamentos antigos que fazem referência a ele continuam consistentes, e o histórico permanece disponível para auditoria. Já a consulta desse histórico pelo administrador é uma funcionalidade e está descrita como caso de uso (UC09, Seção~\ref{sec:casos-uso-principais}).
+O registro de auditoria foi classificado como requisito não funcional (RNF10), e não como funcional. O usuário não aciona o registro diretamente: ele acontece de forma automática, em todas as operações, como uma propriedade de qualidade do sistema, a rastreabilidade, ligada à segurança e à conformidade com a Lei Geral de Proteção de Dados Pessoais, LGPD (Lei nº 13.709/2018) \cite{lgpd2018} (Seção~\ref{sec:privacidade}). Pelo mesmo motivo, a exclusão lógica (\textit{soft delete}) também integra o RNF10: quando um cliente ou produto é excluído, o registro não é apagado do banco, apenas marcado com a data de exclusão (\texttt{deleted\_at}) e ocultado das listagens. Assim, orçamentos antigos que fazem referência a ele continuam consistentes, e o histórico permanece disponível para auditoria. Já a consulta desse histórico pelo administrador é uma funcionalidade e está descrita como caso de uso (UC09, Seção~\ref{sec:casos-uso-principais}).
 
-\subsection{Backlog de Implementação}
+\subsection{\textit{Backlog} de Implementação}
 \label{sec:backlog-implementacao}
 
-A Tabela~\ref{tab:backlog} apresenta a lista resumida de pendências do projeto (\textit{backlog}), consolidando os requisitos funcionais e não funcionais e classificando cada um segundo sua prioridade (Alta, Média ou Baixa) e status de atendimento. A priorização seguiu o princípio de que funcionalidades críticas para a operação comercial da marmoraria (autenticação, isolamento \textit{multi-tenant} e o ciclo completo de orçamentos) receberam prioridade alta, enquanto funcionalidades complementares receberam prioridades inferiores. O status ``Implementado'' indica requisitos funcionais completamente desenvolvidos e testados; ``Atendido'' indica requisitos não funcionais que alcançaram os critérios de qualidade estabelecidos.
+A Tabela~\ref{tab:backlog} apresenta a lista resumida de pendências do projeto (\textit{backlog}), consolidando os requisitos funcionais e não funcionais e classificando cada um segundo sua prioridade (Alta, Média ou Baixa) e status de atendimento. A priorização seguiu o princípio de que funcionalidades críticas para a operação comercial da marmoraria (autenticação, isolamento \textit{multi-tenant} e o ciclo completo de orçamentos) receberam prioridade alta, enquanto funcionalidades complementares receberam prioridades inferiores. O status ``Implementado'' indica requisitos funcionais completamente desenvolvidos e testados; ``Atendido'' indica requisitos não funcionais que alcançaram os critérios de qualidade estabelecidos. Na tabela, a sigla CRUD (\textit{Create, Read, Update, Delete}) designa o conjunto de operações de cadastro, consulta, alteração e exclusão de registros.
 
 \begin{table}[H]
   \centering
-  \caption{Backlog resumido de requisitos do sistema.}
+  \caption{\textit{Backlog} resumido de requisitos do sistema.}
   \label{tab:backlog}
   \begin{tabular}{p{1.3cm}p{6.5cm}p{2.0cm}p{2.7cm}}
     \hline
@@ -176,7 +176,7 @@ A Tabela~\ref{tab:backlog} apresenta a lista resumida de pendências do projeto 
 \section{Modelo de Dados}
 \label{sec:modelo-dados}
 
-Esta seção apresenta o modelo de dados gravado no PostgreSQL. O esquema é composto por oito tabelas principais: \texttt{tenants} armazena a empresa contratante, \texttt{users} os usuários internos, \texttt{clients} e \texttt{products} os cadastros de apoio à operação comercial, \texttt{quotes} e \texttt{quote\_items} os orçamentos e seus itens, \texttt{audits} o histórico de auditoria, e \texttt{waitlist\_leads} os contatos cadastrados na lista de espera da página institucional. A Figura~\ref{fig:diagrama-er} apresenta a visão geral do esquema e de seus relacionamentos; as subseções seguintes detalham a estrutura de cada tabela. Nas tabelas de estrutura, a coluna ``Aceita nulo?'' indica se o campo pode ficar vazio (SIM) ou se é obrigatório (NÃO); quando o campo tem valor padrão, ele é informado na descrição.
+Esta seção apresenta o modelo de dados gravado no PostgreSQL. O esquema é composto por oito tabelas principais: \texttt{tenants} armazena a empresa contratante, \texttt{users} os usuários internos, \texttt{clients} e \texttt{products} os cadastros de apoio à operação comercial, \texttt{quotes} e \texttt{quote\_items} os orçamentos e seus itens, \texttt{audits} o histórico de auditoria, e \texttt{waitlist\_leads} os contatos cadastrados na lista de espera da página institucional. A Figura~\ref{fig:diagrama-er} apresenta a visão geral do esquema e de seus relacionamentos; as subseções seguintes detalham a estrutura de cada tabela. Nas tabelas de estrutura, a coluna ``Aceita nulo?'' indica se o campo pode ficar vazio (SIM) ou se é obrigatório (NÃO); quando o campo tem valor padrão, ele é informado na descrição. As chaves primárias são do tipo UUID (\textit{Universally Unique Identifier}), identificador de 128 bits gerado de forma praticamente única, o que evita expor a sequência de cadastros.
 
 \subsection{Diagrama de Entidade-Relacionamento}
 \label{sec:diagrama-er}
@@ -254,13 +254,14 @@ O diagrama entidade-relacionamento (Figura~\ref{fig:diagrama-er}) descreve o esq
 \draw[rel] (products.south) -- node[card, right, pos=0.2] {1} node[card, right, pos=0.8] {N} (quoteitems.north);
 \draw[rel] ($(quotes.east)+(0,-0.6)$) -- node[card, above, pos=0.15] {1} node[card, above, pos=0.85] {N} ($(quotes.east)+(0,-0.6)$ -| quoteitems.west);
 
-\node[font=\scriptsize, align=left, anchor=north west] at (-3.2,0) {
+% Legenda no canto superior esquerdo, acima do barramento (y > \ybus),
+% sem cruzar nenhuma linha de relacionamento
+\node[font=\scriptsize, align=left, anchor=north west, text width=5.6cm] at (-2.9,0.1) {
   \textbf{Legenda}\\
-  PK = chave primária\\
-  FK = chave estrangeira\\
+  PK = chave primária; FK = chave estrangeira\\
   1 / N / 0..1 = cardinalidade\\
-  seta: da tabela referenciada\\ para a que guarda a FK\\[3pt]
-  Toda tabela de negócio\\ carrega \texttt{tenant\_id}\\ (isolamento por empresa);\\ \texttt{waitlist\_leads} guarda\\ contatos pré-venda e\\ não tem \texttt{tenant\_id}
+  seta: da tabela referenciada para a que guarda a FK\\[2pt]
+  Toda tabela de negócio carrega \texttt{tenant\_id} (isolamento por empresa); \texttt{waitlist\_leads} guarda contatos pré-venda e não tem \texttt{tenant\_id}.
 };
 \end{tikzpicture}
 }
@@ -268,7 +269,7 @@ O diagrama entidade-relacionamento (Figura~\ref{fig:diagrama-er}) descreve o esq
 {\centering\small Fonte: O Autor, 2026.\par}
 \vspace{0.8em}
 
-\subsection{Tabela tenants}
+\subsection{Tabela \texttt{tenants}}
 \label{sec:tabela-tenants}
 
 A Tabela~\ref{tab:tabela-tenants} apresenta a estrutura da tabela \texttt{tenants}, que armazena os dados de cada empresa contratante do sistema.
@@ -302,7 +303,7 @@ A Tabela~\ref{tab:tabela-tenants} apresenta a estrutura da tabela \texttt{tenant
 
 A tabela é a raiz do isolamento \textit{multi-tenant}: toda tabela de negócio referencia \texttt{tenants.id} por meio da coluna \texttt{tenant\_id}. O campo \texttt{status} controla o ciclo de vida comercial da empresa (criada, paga e liberada, inadimplente/bloqueada ou cancelada), enquanto \texttt{is\_active} é uma flag operacional independente usada por rotinas administrativas.
 
-\subsection{Tabela users}
+\subsection{Tabela \texttt{users}}
 \label{sec:tabela-users}
 
 A Tabela~\ref{tab:tabela-users} apresenta a estrutura da tabela \texttt{users}, que armazena os usuários internos de cada \textit{tenant}.
@@ -318,7 +319,7 @@ A Tabela~\ref{tab:tabela-users} apresenta a estrutura da tabela \texttt{users}, 
     id & UUID & NÃO & Chave primária \\
     tenant\_id & UUID & NÃO & FK para \texttt{tenants.id} \\
     name, email & TEXT & NÃO & Nome e e-mail (único por \textit{tenant}) \\
-    password\_hash & TEXT & NÃO & Hash bcrypt da senha \\
+    password\_hash & TEXT & NÃO & \textit{Hash} bcrypt da senha \\
     role & TEXT & NÃO & \texttt{admin}, \texttt{manager}, \texttt{employee} \\
     status & TEXT & NÃO & \texttt{active}, \texttt{inactive}, \texttt{pending\_verification} \\
     permissions & JSON & NÃO & Lista de permissões granulares \\
@@ -334,7 +335,7 @@ A Tabela~\ref{tab:tabela-users} apresenta a estrutura da tabela \texttt{users}, 
 
 O índice único composto em (\texttt{tenant\_id}, \texttt{email}) garante que o mesmo e-mail possa ser reutilizado em \textit{tenants} distintos, mas não duas vezes dentro da mesma empresa. O papel \texttt{admin} concede todas as permissões implicitamente (\texttt{HasPermission()} retorna verdadeiro sem consultar a lista), enquanto os demais papéis dependem do array \texttt{permissions}.
 
-\subsection{Tabela clients}
+\subsection{Tabela \texttt{clients}}
 \label{sec:tabela-clients}
 
 A Tabela~\ref{tab:tabela-clients} apresenta a estrutura da tabela \texttt{clients}, que armazena os clientes de cada \textit{tenant}.
@@ -367,7 +368,7 @@ A Tabela~\ref{tab:tabela-clients} apresenta a estrutura da tabela \texttt{client
 
 O índice único composto em (\texttt{document}, \texttt{tenant\_id}), com condição \texttt{WHERE deleted\_at IS NULL}, impede o cadastro duplicado de um mesmo documento dentro do \textit{tenant}, ao mesmo tempo em que permite recadastrar um documento cujo registro anterior foi excluído logicamente.
 
-\subsection{Tabela products}
+\subsection{Tabela \texttt{products}}
 \label{sec:tabela-products}
 
 A Tabela~\ref{tab:tabela-products} apresenta a estrutura da tabela \texttt{products}, que armazena o catálogo de produtos e serviços de cada \textit{tenant}.
@@ -401,7 +402,7 @@ A Tabela~\ref{tab:tabela-products} apresenta a estrutura da tabela \texttt{produ
 
 O campo \texttt{price\_type} distingue formas de precificação (por unidade, por metro quadrado, entre outras), refletido posteriormente no cálculo de itens de orçamento por meio dos campos de medida da tabela \texttt{quote\_items}.
 
-\subsection{Tabela quotes}
+\subsection{Tabela \texttt{quotes}}
 \label{sec:tabela-quotes}
 
 A Tabela~\ref{tab:tabela-quotes} apresenta a estrutura da tabela \texttt{quotes}, que armazena os orçamentos emitidos.
@@ -435,7 +436,7 @@ A Tabela~\ref{tab:tabela-quotes} apresenta a estrutura da tabela \texttt{quotes}
 
 O campo \texttt{status} representa o ciclo comercial do orçamento, enquanto \texttt{work\_status} representa o andamento da execução da obra após a aprovação. Os dois campos evoluem de forma independente e são inicializados automaticamente quando o orçamento é aprovado pela primeira vez, conforme detalhado no Diagrama de Atividades (Figura~\ref{fig:diagrama-atividades}).
 
-\subsection{Tabela quote\_items}
+\subsection{Tabela \texttt{quote\_items}}
 \label{sec:tabela-quote-items}
 
 A Tabela~\ref{tab:tabela-quote-items} apresenta a estrutura da tabela \texttt{quote\_items}, que armazena os itens de cada orçamento.
@@ -466,7 +467,7 @@ A Tabela~\ref{tab:tabela-quote-items} apresenta a estrutura da tabela \texttt{qu
 
 O campo \texttt{quantity} aceita valores fracionários para suportar precificação por área (m\textsuperscript{2}), e o campo \texttt{total} é calculado no momento da criação do item (Figura~\ref{fig:sequencia-orcamento}) a partir do preço unitário e da quantidade.
 
-\subsection{Tabela audits}
+\subsection{Tabela \texttt{audits}}
 \label{sec:tabela-audits}
 
 A Tabela~\ref{tab:tabela-audits} apresenta a estrutura da tabela \texttt{audits}, que registra o histórico de operações realizadas no sistema.
@@ -500,7 +501,7 @@ A Tabela~\ref{tab:tabela-audits} apresenta a estrutura da tabela \texttt{audits}
 
 Os campos \texttt{user\_name}, \texttt{user\_email} e \texttt{user\_role} preservam um \textit{snapshot} textual do autor da ação no momento em que ela ocorreu, garantindo que o histórico permaneça legível mesmo que o usuário correspondente seja posteriormente removido (a chave estrangeira \texttt{user\_id} é anulada nesse caso, mas os campos de \textit{snapshot} são preservados).
 
-\subsection{Tabela waitlist\_leads}
+\subsection{Tabela \texttt{waitlist\_leads}}
 \label{sec:tabela-waitlist-leads}
 
 A Tabela~\ref{tab:tabela-waitlist-leads} apresenta a estrutura da tabela \texttt{waitlist\_leads}, que armazena os contatos cadastrados na lista de espera da página institucional.
@@ -535,13 +536,13 @@ Esta tabela não possui \texttt{tenant\_id}: por se tratar de contatos de intere
 \label{sec:privacidade}
 \label{sec:privacidade-modelo-dados}
 
-Os dados armazenados nas tabelas \texttt{clients} (CPF/CNPJ, endereço, contato) e \texttt{users} (nome, e-mail) são considerados dados pessoais segundo a Lei Geral de Proteção de Dados, LGPD (Lei 13.709/2018) \cite{lgpd2018}. O sistema implementa as seguintes medidas de conformidade:
+Os dados armazenados nas tabelas \texttt{clients} (CPF/CNPJ, endereço, contato) e \texttt{users} (nome, e-mail) são considerados dados pessoais segundo a LGPD \cite{lgpd2018}. O sistema implementa as seguintes medidas de conformidade:
 
 \begin{itemize}
 \item \textbf{Finalidade específica:} documentos e dados de contato de clientes são coletados exclusivamente para emissão de orçamentos e relacionamento comercial da marmoraria com seus próprios clientes.
 \item \textbf{Isolamento por empresa (\textit{tenant}):} cada empresa acessa exclusivamente os dados de seus próprios clientes e usuários, reforçado pelo \texttt{tenant\_id} presente em toda tabela de negócio (RNF02).
 \item \textbf{Minimização e exclusão lógica:} campos de endereço são opcionais, e a exclusão de um cliente ou produto é lógica (\texttt{deleted\_at}), preservando o histórico de orçamentos já emitidos sem expor o registro nas listagens ativas.
-\item \textbf{Controle de acesso:} senhas são armazenadas apenas como hash bcrypt (nunca em texto plano), e o banco de dados é acessível apenas pela aplicação, por meio de credenciais configuradas em variáveis de ambiente.
+\item \textbf{Controle de acesso:} senhas são armazenadas apenas como \textit{hash} bcrypt (nunca em texto plano), e o banco de dados é acessível apenas pela aplicação, por meio de credenciais configuradas em variáveis de ambiente.
 \item \textbf{Rastreabilidade:} toda operação de criação, atualização e exclusão sobre dados de clientes e usuários é registrada na tabela \texttt{audits} (RNF10), e o administrador pode consultar esse histórico (UC09).
 \end{itemize}
 
@@ -558,7 +559,7 @@ O diagrama de casos de uso (Figura~\ref{fig:diagrama-casos-uso}) sintetiza as in
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
-  \caption{Diagrama de casos de uso do Sistema Onmarmoraria.}
+  \caption{Diagrama de casos de uso do Sistema OnMarmoraria.}
   \label{fig:diagrama-casos-uso}
   \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -586,7 +587,7 @@ O diagrama de casos de uso (Figura~\ref{fig:diagrama-casos-uso}) sintetiza as in
 \begin{scope}[on background layer]
   \draw[rounded corners, draw=black!60] (-4.9,3.9) rectangle (4.9,-9.2);
 \end{scope}
-\node[font=\bfseries\small] at (0,4.2) {Sistema Onmarmoraria};
+\node[font=\bfseries\small] at (0,4.2) {Sistema OnMarmoraria};
 
 % Coluna esquerda: casos de uso do Colaborador (herdados pelo Administrador)
 \node[usecase] (login)      at (-2.5,3.0)  {Autenticar-se\\(login)};
@@ -637,18 +638,18 @@ O diagrama de casos de uso (Figura~\ref{fig:diagrama-casos-uso}) sintetiza as in
 \subsubsection{Casos de Uso Principais}
 \label{sec:casos-uso-principais}
 
-Esta subseção detalha os doze casos de uso identificados no diagrama da Figura~\ref{fig:diagrama-casos-uso}, especificando ator, descrição, pré-condição, fluxo principal e, quando aplicável, fluxo alternativo e pós-condição.
+Esta subseção detalha os doze casos de uso identificados no diagrama da Figura~\ref{fig:diagrama-casos-uso}, especificando ator, descrição, pré-condição, fluxo principal e, quando aplicável, fluxo alternativo e pós-condição. Cada caso de uso é identificado pela sigla UC (do inglês \textit{Use Case}) seguida de um número, de UC01 a UC12.
 
 \medskip
-\noindent\textbf{UC01: Autenticar-se (login)}\\
+\noindent\textbf{UC01: Autenticar-se (\textit{login})}\\
 \textbf{Ator:} Administrador, Colaborador.\\
-\textbf{Descrição:} Usuário informa e-mail e senha; o sistema valida as credenciais e emite tokens de acesso.\\
+\textbf{Descrição:} Usuário informa e-mail e senha; o sistema valida as credenciais e emite \textit{tokens} de acesso.\\
 \textbf{Pré-condição:} Usuário possui conta ativa em um \textit{tenant}.\\
 \textbf{Fluxo Principal:}
 \begin{enumerate}
   \item Usuário acessa a tela de \textit{login} e informa e-mail e senha.
   \item Sistema consulta o usuário pelo e-mail.
-  \item Sistema verifica a senha através de hash bcrypt.
+  \item Sistema verifica a senha por meio de \textit{hash} bcrypt.
   \item Sistema emite \textit{access token} e \textit{refresh token} (JWT) com \textit{claims} de \texttt{user\_id}, \texttt{tenant\_id}, e-mail, papel e permissões.
   \item \textit{Frontend} persiste os \textit{tokens} e o \texttt{tenant\_id}.
   \item Sistema redireciona o usuário para o \textit{dashboard}.
@@ -743,7 +744,7 @@ Esta subseção detalha os doze casos de uso identificados no diagrama da Figura
 \textbf{Pós-condição:} configurações atualizadas refletidas em toda a aplicação.
 
 \medskip
-\noindent\textbf{UC08: Consultar indicadores (dashboard)}\\
+\noindent\textbf{UC08: Consultar indicadores (\textit{dashboard})}\\
 \textbf{Ator:} Administrador, Colaborador.\\
 \textbf{Descrição:} Visualização de painel com indicadores consolidados do negócio.\\
 \textbf{Pré-condição:} Usuário autenticado.\\
@@ -764,7 +765,7 @@ Esta subseção detalha os doze casos de uso identificados no diagrama da Figura
 \begin{enumerate}
   \item Administrador acessa a tela de auditoria.
   \item Administrador aplica filtros (módulo, ação, usuário, período).
-  \item Sistema retorna os registros correspondentes, previamente gravados de forma automática pelo \textit{middleware} de auditoria a cada operação de criação, atualização, exclusão, \textit{login} ou logout.
+  \item Sistema retorna os registros correspondentes, previamente gravados de forma automática pelo \textit{middleware} de auditoria a cada operação de criação, atualização, exclusão, \textit{login} ou \textit{logout}.
 \end{enumerate}
 \textbf{Pós-condição:} administrador informado sobre o histórico de ações no sistema.
 
@@ -784,7 +785,7 @@ Esta subseção detalha os doze casos de uso identificados no diagrama da Figura
 \textbf{Pós-condição:} novo usuário habilitado a autenticar-se no sistema (UC01).
 
 \medskip
-\noindent\textbf{UC11: Sugerir/gerir itens do roadmap}\\
+\noindent\textbf{UC11: Sugerir/gerir itens do \textit{roadmap}}\\
 \textbf{Ator:} Administrador, Colaborador (sugestão); Administrador (gestão do status).\\
 \textbf{Descrição:} usuários registram sugestões de melhoria (\textit{ideário}); o administrador acompanha e gerencia o status dos itens.\\
 \textbf{Pré-condição:} usuário autenticado.\\
@@ -820,7 +821,7 @@ O diagrama apresenta os seguintes relacionamentos entre casos de uso, identifica
 \item \textit{\guillemotleft include\guillemotright}: UC07 (Configurar empresa) \textit{\guillemotleft include\guillemotright} UC06 (Enviar imagem): a atualização dos dados da empresa pode incluir o envio de um novo logo.
 \end{itemize}
 
-Diferentemente de sistemas com fluxos condicionais mais elaborados, o conjunto de casos de uso do Onmarmoraria não apresenta relacionamentos \textit{«extend»} relevantes: os fluxos opcionais, como o cancelamento de um orçamento, são tratados como transições de estado dentro do próprio caso de uso (UC05), documentadas no Diagrama de Atividades (Figura~\ref{fig:diagrama-atividades}), e não como funcionalidades independentes que estendem um caso de uso base.
+Diferentemente de sistemas com fluxos condicionais mais elaborados, o conjunto de casos de uso do OnMarmoraria não apresenta relacionamentos \textit{«extend»} relevantes: os fluxos opcionais, como o cancelamento de um orçamento, são tratados como transições de estado dentro do próprio caso de uso (UC05), documentadas no Diagrama de Atividades (Figura~\ref{fig:diagrama-atividades}), e não como funcionalidades independentes que estendem um caso de uso base.
 
 \subsection{Diagrama de Classes}
 \label{sec:diagrama-classes}
@@ -924,12 +925,12 @@ O diagrama de classes (Figura~\ref{fig:diagrama-classes}) representa as entidade
 
 Foram elaborados três diagramas de sequência para os fluxos mais representativos do sistema: a autenticação de usuários (RF01), o envio de arquivos por URL assinada (RF09), detalhando o \textit{backend} de armazenamento local adotado como padrão (Seção~\ref{sec:armazenamento-imagens}), e a criação de um orçamento (RF06, RF07), o fluxo de negócio mais complexo do sistema.
 
-A Figura~\ref{fig:sequencia-login} descreve o fluxo de \textit{login}: a partir da requisição do \textit{frontend}, passando pelo caso de uso de autenticação, pela consulta ao repositório de usuários no PostgreSQL, pela verificação de senha com bcrypt e pela emissão dos \textit{tokens} JWT.
+A Figura~\ref{fig:sequencia-login} descreve o fluxo de \textit{login}: a partir da requisição do \textit{frontend}, passando pelo caso de uso de autenticação, pela consulta ao repositório de usuários no PostgreSQL, pela verificação de senha com bcrypt e pela emissão dos \textit{tokens} JWT. A consulta \texttt{SELECT * FROM users WHERE email = \$1}, indicada no diagrama, representa de forma simplificada a consulta gerada pelo GORM: o asterisco (\texttt{*}) seleciona todas as colunas da tabela \texttt{users}, e \texttt{\$1} é o parâmetro que recebe o e-mail informado, enviado separadamente do comando SQL, o que impede a injeção de SQL (\textit{SQL injection}).
 
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
-  \caption{Diagrama de sequência: autenticação (login).}
+  \caption{Diagrama de sequência: autenticação (\textit{login}).}
   \label{fig:sequencia-login}
   \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -979,12 +980,12 @@ A Figura~\ref{fig:sequencia-login} descreve o fluxo de \textit{login}: a partir 
 {\centering\small Fonte: O Autor, 2026.\par}
 \vspace{0.8em}
 
-A Figura~\ref{fig:sequencia-upload} descreve o fluxo de envio de imagem usando o backend local: o \textit{frontend} solicita uma URL assinada ao \textit{endpoint} \texttt{/\allowbreak{}uploads/\allowbreak{}sign}, recebe uma URL de PUT contendo um \textit{token} HMAC-SHA256 com expiração e realiza o envio direto do arquivo para o \textit{endpoint} \texttt{/\allowbreak{}uploads/\allowbreak{}local/\allowbreak{}*}, que valida o \textit{token} antes de gravar o arquivo em disco.
+A Figura~\ref{fig:sequencia-upload} descreve o fluxo de envio de imagem usando o \textit{backend} local: o \textit{frontend} solicita uma URL assinada ao \textit{endpoint} \texttt{/\allowbreak{}uploads/\allowbreak{}sign}, recebe uma URL de PUT contendo um \textit{token} HMAC-SHA256 com expiração e realiza o envio direto do arquivo para o \textit{endpoint} \texttt{/\allowbreak{}uploads/\allowbreak{}local/\allowbreak{}*}, que valida o \textit{token} antes de gravar o arquivo em disco.
 
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
-  \caption{Diagrama de sequência: envio de imagem (backend local).}
+  \caption{Diagrama de sequência: envio de imagem (\textit{backend} local).}
   \label{fig:sequencia-upload}
   \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -1373,20 +1374,20 @@ Essa combinação de testes manuais e automatizados permitiu verificar a corretu
 
 \section{Funcionalidades da Aplicação}
 
-O aplicativo Onmarmoraria foi criado com o objetivo de facilitar a vida de pequenas marmorarias por meio de uma interface moderna, intuitiva e amigável. A plataforma busca centralizar dados operacionais e apoiar decisões com base em indicadores do painel, priorizando usabilidade e segurança dos dados na nuvem. A seguir, estão descritas as funcionalidades atualmente implementadas, começando pela página institucional de divulgação e, em seguida, pelo painel administrativo.
+O aplicativo OnMarmoraria foi criado com o objetivo de facilitar a vida de pequenas marmorarias por meio de uma interface moderna, intuitiva e amigável. A plataforma busca centralizar dados operacionais e apoiar decisões com base em indicadores do painel, priorizando usabilidade e segurança dos dados na nuvem. A seguir, estão descritas as funcionalidades atualmente implementadas, começando pela página institucional de divulgação e, em seguida, pelo painel administrativo.
 
 \subsection{Página Institucional (\textit{Landing Page})}
 
-Antes do acesso ao painel, o projeto conta com uma página institucional (\textit{landing page}) voltada à divulgação do Onmarmoraria. Essa página apresenta a proposta de valor do ERP, funcionalidades previstas e um formulário de lista de espera. O objetivo é comunicar o produto a marmorarias e coletar informações de contato e perfil operacional (porte e volume de orçamentos), armazenadas no banco de dados do \textit{backend}. A Figura~\ref{fig:landing-page} ilustra a página.
+Antes do acesso ao painel, o projeto conta com uma página institucional (\textit{landing page}) voltada à divulgação do OnMarmoraria. Essa página apresenta a proposta de valor do ERP, funcionalidades previstas e um formulário de lista de espera. O objetivo é comunicar o produto a marmorarias e coletar informações de contato e perfil operacional (porte e volume de orçamentos), armazenadas no banco de dados do \textit{backend}. A Figura~\ref{fig:landing-page} ilustra a página.
 
-\subsection{Tela Inicial de Login}
+\subsection{Tela Inicial de \textit{Login}}
 
 A primeira tela da aplicação apresenta o formulário de \textit{login}, guiando o fluxo inicial de navegação. Nesta fase de desenvolvimento descrita no presente capítulo, a tela também oferecia um atalho de criação de conta da marmoraria (\textit{provision}) diretamente pelo painel, ilustrado na Figura~\ref{fig:login-page}. Conforme discutido no Capítulo~\ref{cap5Discussao}, esse atalho de autoatendimento foi posteriormente removido, por não corresponder ao modelo de operação pretendido para o produto.
 
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
-  \caption{Tela inicial com opções de Login e Criar Conta (versão anterior à revisão de escopo descrita no Capítulo~\ref{cap5Discussao}).}
+  \caption{Tela inicial com opções de \textit{Login} e Criar Conta (versão anterior à revisão de escopo descrita no Capítulo~\ref{cap5Discussao}).}
   \includegraphics[width=0.85\textwidth]{figures/login-page.png}
   \label{fig:login-page}
 \end{figure}
@@ -1398,10 +1399,10 @@ Na versão atual do sistema, a tela de \textit{login} foi simplificada, sem o at
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Tela de \textit{login} na versão atual do sistema (\textit{desktop}).}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.85\textwidth]{figures/login-atual.png}
   \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape [Espaço reservado -- print: tela de \textit{login} atual (\textit{desktop}), sem o atalho de criação de conta]}}
-  \caption{Tela de login na versão atual do sistema (desktop).}
   \label{fig:login-atual}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1410,10 +1411,10 @@ Na versão atual do sistema, a tela de \textit{login} foi simplificada, sem o at
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Tela de \textit{login} exibida na tela de um \textit{smartphone}.}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.5\textwidth]{figures/login-mobile.png}
   \fbox{\parbox[c][6cm][c]{0.5\textwidth}{\centering\itshape [Espaço reservado -- print: tela de \textit{login} aberta no iPhone/Android]}}
-  \caption{Tela de login exibida na tela de um \textit{smartphone}.}
   \label{fig:login-mobile}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1423,7 +1424,7 @@ Na versão atual do sistema, a tela de \textit{login} foi simplificada, sem o at
 
 O \textit{provision} cria a marmoraria e o usuário administrador em uma única operação. São solicitados: nome da empresa, CNPJ (opcional, com validação), nome do administrador, e-mail e senha (mínimo de oito caracteres). Em caso de sucesso, o sistema autentica o usuário e redireciona ao \textit{dashboard}; quando a verificação de e-mail está habilitada, é exibida mensagem orientando a confirmação do endereço informado. Na versão atual do sistema, essa operação é acionada pelo operador da plataforma diretamente via API, e não mais por uma tela de autoatendimento público (Capítulo~\ref{cap5Discussao}).
 
-\subsection{Dashboard}
+\subsection{\textit{Dashboard}}
 
 A tela de \textit{dashboard} apresenta as principais métricas a serem analisadas. Esses indicadores são calculados no \textit{frontend} a partir dos orçamentos e clientes retornados pela API (não há \textit{endpoint} dedicado de analytics). Entre elas:
 
@@ -1464,14 +1465,14 @@ A tela de \textit{dashboard} apresenta as principais métricas a serem analisada
 
 \subsection{Gestão de Clientes}
 
-O módulo de clientes permite listar, criar, editar e excluir registros vinculados ao \textit{tenant}. O formulário contempla nome, e-mail, telefone, documento (CPF ou CNPJ), endereço, cidade, UF e CEP, com validações no \textit{frontend} e regras no backend. A partir da listagem, o usuário pode abrir o formulário de novo cliente e, após o salvamento, o registro passa a constar na grade.
+O módulo de clientes permite listar, criar, editar e excluir registros vinculados ao \textit{tenant}. O formulário contempla nome, e-mail, telefone, documento (CPF ou CNPJ), endereço, cidade, UF e CEP, com validações no \textit{frontend} e regras no \textit{backend}. A partir da listagem, o usuário pode abrir o formulário de novo cliente e, após o salvamento, o registro passa a constar na grade.
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Módulo de gestão de clientes: listagem de registros do \textit{tenant} (dado fictício de teste).}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.85\textwidth]{figures/clientes.png}
   \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape [Espaço reservado -- print: listagem do módulo Clientes, com cliente de teste cadastrado]}}
-  \caption{Módulo de gestão de clientes: listagem de registros do \textit{tenant} (dado fictício de teste).}
   \label{fig:clientes}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1484,10 +1485,10 @@ O módulo de produtos permite cadastrar o catálogo da marmoraria, inclusive com
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Módulo de catálogo de produtos.}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.85\textwidth]{figures/produtos.png}
   \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape [Espaço reservado -- print: listagem do módulo Produtos]}}
-  \caption{Módulo de catálogo de produtos.}
   \label{fig:produtos}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1496,10 +1497,10 @@ O módulo de produtos permite cadastrar o catálogo da marmoraria, inclusive com
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Módulo de gestão de orçamentos, com filtro por status.}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.85\textwidth]{figures/orcamentos.png}
   \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape [Espaço reservado -- print: listagem do módulo Orçamentos (dado fictício de teste)]}}
-  \caption{Módulo de gestão de orçamentos, com filtro por status.}
   \label{fig:orcamentos}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1508,7 +1509,7 @@ O módulo de produtos permite cadastrar o catálogo da marmoraria, inclusive com
 
 \subsection{Configurações e Perfil}
 
-Nas configurações, o administrador atualiza dados cadastrais da empresa e o logo (via \textit{upload} assinado pelo \textit{backend} de armazenamento) e gerencia usuários do \textit{tenant}. No perfil, o usuário pode atualizar informações pessoais e avatar. Não há bloqueio por plano ou gateway de pagamento nesta versão do MVP.
+Nas configurações, o administrador atualiza dados cadastrais da empresa e o logo (via \textit{upload} assinado pelo \textit{backend} de armazenamento) e gerencia usuários do \textit{tenant}. No perfil, o usuário pode atualizar informações pessoais e avatar. Não há bloqueio por plano nem integração com \textit{gateway} de pagamento nesta versão do MVP.
 
 \subsection{Responsividade em Dispositivos Móveis}
 
@@ -1517,10 +1518,10 @@ Para além dos testes descritos na Seção~\ref{sec:testes-e-validacao-cap3}, o 
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Painel (\textit{dashboard}) exibido na tela de um \textit{smartphone}.}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.85\textwidth]{figures/mobile-dashboard.png}
   \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape [Espaço reservado -- print: \textit{dashboard} aberto no iPhone/Android]}}
-  \caption{Painel (dashboard) exibido na tela de um \textit{smartphone}.}
   \label{fig:mobile-dashboard}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1529,10 +1530,10 @@ Para além dos testes descritos na Seção~\ref{sec:testes-e-validacao-cap3}, o 
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
+  \caption{Módulo de clientes exibido na tela de um \textit{smartphone}.}
   % TODO(Marcelo): substituir o \fbox abaixo por
   % \includegraphics[width=0.85\textwidth]{figures/mobile-clientes.png}
   \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\itshape [Espaço reservado -- print: listagem de clientes aberta no iPhone/Android]}}
-  \caption{Módulo de clientes exibido na tela de um \textit{smartphone}.}
   \label{fig:mobile-clientes}
 \end{figure}
 {\centering\small Fonte: O Autor, 2026.\par}
@@ -1540,7 +1541,7 @@ Para além dos testes descritos na Seção~\ref{sec:testes-e-validacao-cap3}, o 
 
 \section{Integrações externas}
 
-Para complementar as funcionalidades principais, o Onmarmoraria utiliza serviços externos de armazenamento e, opcionalmente, de pagamento.
+Para complementar as funcionalidades principais, o OnMarmoraria utiliza serviços externos de armazenamento e, opcionalmente, de pagamento.
 
 \subsection{Armazenamento de Imagens: \textit{Backend} Local e GCS/R2 Opcionais}
 \label{sec:armazenamento-imagens}
@@ -1549,13 +1550,13 @@ O armazenamento de logo da empresa, avatar de usuários e imagens de produtos é
 
 \subsection{Página Institucional e Lista de Espera}
 
-Foi desenvolvida uma página institucional (\textit{landing page}), em repositório separado, para divulgação do Onmarmoraria e cadastro de marmorarias interessadas. O formulário coleta nome, WhatsApp, estado, porte da equipe e volume médio de orçamentos. Os dados são enviados à API pela rota \texttt{POST} \texttt{/\allowbreak{}api/\allowbreak{}v1/\allowbreak{}waitlist} e gravados na tabela \texttt{waitlist\_leads} do PostgreSQL do próprio projeto. Em caso de WhatsApp já cadastrado, a API responde HTTP 409, e a interface informa o usuário.
+Foi desenvolvida uma página institucional (\textit{landing page}), em repositório separado, para divulgação do OnMarmoraria e cadastro de marmorarias interessadas. O formulário coleta nome, WhatsApp, estado, porte da equipe e volume médio de orçamentos. Os dados são enviados à API pela rota \texttt{POST} \texttt{/\allowbreak{}api/\allowbreak{}v1/\allowbreak{}waitlist} e gravados na tabela \texttt{waitlist\_leads} do PostgreSQL do próprio projeto. Em caso de WhatsApp já cadastrado, a API responde HTTP 409, e a interface informa o usuário.
 
 \begin{landscape}
 \begin{figure}[H]
   \centering
   \captionsetup{justification=centering}
-  \caption{Página institucional (\textit{landing page}) do Onmarmoraria.}
+  \caption{Página institucional (\textit{landing page}) do OnMarmoraria.}
   \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/landing-page.png}
   \label{fig:landing-page}
 \end{figure}

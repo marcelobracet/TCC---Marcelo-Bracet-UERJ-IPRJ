@@ -5,11 +5,11 @@
 \newline
 \newline
 
-Este trabalho apresentou o desenvolvimento do Onmarmoraria, um ERP web multi-\textit{tenant} voltado à digitalização de processos em marmorarias. Foram integrados conhecimentos de engenharia de software, APIs REST, autenticação JWT, computação em nuvem e entrega contínua, resultando em uma solução funcional alinhada às necessidades de cadastro de clientes, catálogo de produtos e gestão de orçamentos.
+Este trabalho apresentou o desenvolvimento do OnMarmoraria, um ERP web multi-\textit{tenant} voltado à digitalização de processos em marmorarias. Foram integrados conhecimentos de engenharia de software, APIs REST, autenticação JWT, computação em nuvem e entrega contínua, resultando em uma solução funcional alinhada às necessidades de cadastro de clientes, catálogo de produtos e gestão de orçamentos.
 
 A arquitetura adotada (monólito modular em Go, \textit{frontend} Next.js, PostgreSQL, Docker, GHCR e GitHub Actions, com caminho projetado para Compute Engine ou VPS, orquestração via Kubernetes, e um \textit{backend} de armazenamento de mídias local, com suporte pronto para o GCS ou para um serviço compatível com o Amazon S3, como o Cloudflare R2) privilegiou reprodutibilidade, segurança (URLs assinadas de curta duração) e baixo custo operacional, viabilizando uma eventual subida em produção sem depender de serviços caros nem de uma conta de nuvem ativa durante a avaliação acadêmica. A validação deste trabalho, contudo, foi conduzida em ambiente local: os testes automatizados do \textit{backend}, a suíte de carga local (k6) e as validações manuais do painel, em computadores e em dispositivos móveis reais, indicam estabilidade dos fluxos críticos para demonstração acadêmica e uso inicial por pequenas marmorarias.
 
-Para além do aspecto técnico, o projeto contribui ao oferecer uma base concreta de digitalização para um setor que ainda opera, em muitos casos, com planilhas e controles fragmentados. O Onmarmoraria não pretende esgotar todas as particularidades do chão de fábrica, mas entregar um núcleo operacional útil e expansível.
+Para além do aspecto técnico, o projeto contribui ao oferecer uma base concreta de digitalização para um setor que ainda opera, em muitos casos, com planilhas e controles fragmentados. O OnMarmoraria não pretende esgotar todas as particularidades do chão de fábrica, mas entregar um núcleo operacional útil e expansível.
 
 A conclusão deste projeto não representa um ponto final, e sim a consolidação de um MVP pronto para evolução. Entre os principais trabalhos futuros, destacam-se:
 
@@ -25,4 +25,4 @@ A conclusão deste projeto não representa um ponto final, e sim a consolidaçã
   \item Ampliação do funil de vendas da página institucional (acompanhamento comercial dos interessados cadastrados na lista de espera), alinhado ao produto.
 \end{itemize}
 
-Conclui-se, portanto, que o Onmarmoraria constitui um protótipo funcional e escalável, com potencial de impacto real no cotidiano de marmorarias, desde que acompanhado de testes com usuários, continuidade de desenvolvimento e operação responsável na nuvem.
+Conclui-se, portanto, que o OnMarmoraria constitui um protótipo funcional e escalável, com potencial de impacto real no cotidiano de marmorarias, desde que acompanhado de testes com usuários, continuidade de desenvolvimento e operação responsável na nuvem.

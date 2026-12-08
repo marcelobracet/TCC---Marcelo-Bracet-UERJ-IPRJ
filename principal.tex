@@ -46,6 +46,7 @@
     abnt-upper-cite=no      % DESATIVA caixa alta nas citações
 ]{abntex2cite}
 \usepackage{hyperref}
+\usepackage{xurl} % permite quebrar URLs longas nas Referências
 
 %\usepackage[hyphenbreaks]{breakurl}
 %\usepackage[num,overcite,'-emphasize=em]{abntex2cite}
@@ -103,10 +104,15 @@
 % Titulo do trabalho
 \titulo{Sistema ERP para Otimização de Processos em Marmorarias} %Título do trabalho
 \newcommand{\englishTitle}{ERP System for Process Optimization in Marble Businesses} %Título do trabalho em inglês
-\data{\today}			%Ano de publicação
+% Ano de depósito/apresentação: fixo, para que o PDF não mude de ano ao ser recompilado
+\newcommand{\anoDeposito}{2026}
+\data{\anoDeposito}			%Ano de publicação
+% TODO(Marcelo): preencher com a data real da defesa (ex.: 15 de dezembro de 2026)
+\newcommand{\dataAprovacao}{XX de XXXXXXXX de 2026}
 \local{Nova Friburgo}	%Local
 
 %% Membros da banca
+% TODO(Marcelo): substituir pelos nomes e titulações reais dos membros da banca
 \newcommand{\membrobancaA}{Prof. Dr. Banca 1}
 \newcommand{\intituicaoBancaA}{Instituto Politécnico - UERJ}
 
